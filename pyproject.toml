@@ -1,0 +1,27 @@
+[project]
+name = "real-estate-app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "alaa-mohamed24", email = "lily.m.soby24@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "cloudinary>=1.47.0",
+    "flask>=3.1.3",
+    "flask-admin>=2.2.1",
+    "flask-sqlalchemy>=3.1.1",
+    "flask-wtf>=1.3.0",
+    "gunicorn>=27.0.1",
+    "pillow>=13.0.0",
+    "psycopg2-binary>=2.9.13",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+real-estate-app = "real_estate_app:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"

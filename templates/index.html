@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1180px; margin: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        h1 { margin: 0; color: #1e293b; }
+        .admin-link { text-decoration: none; background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .search-box { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; align-items: end; margin-bottom: 30px; }
+        .form-group { min-width: 0; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 13px; color: #334155; }
+        select, input[type="text"], input[type="number"], button, a.reset-btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            box-sizing: border-box;
+            background-color: #fff;
+        }
+        button { background-color: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #1d4ed8; }
+        a.reset-btn { display: inline-block; text-align: center; text-decoration: none; background-color: #e2e8f0; color: #334155; font-weight: bold; }
+        a.reset-btn:hover { background-color: #cbd5e1; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+        .card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
+        .card-img { width: 100%; height: 205px; object-fit: cover; background-color: #e2e8f0; }
+        .no-img { width: 100%; height: 205px; display: flex; align-items: center; justify-content: center; background: #e2e8f0; color: #64748b; font-size: 14px; }
+        .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .badge-type { background: #dbeafe; color: #1e40af; }
+        .badge-finish { background: #dcfce7; color: #166534; }
+        .badge-pay { background: #fef3c7; color: #92400e; }
+        .card-title { margin: 6px 0 8px; font-size: 18px; }
+        .card-title a { text-decoration: none; color: #0f172a; }
+        .card-title a:hover { color: #2563eb; }
+        .price { font-size: 18px; font-weight: bold; color: #0f172a; margin: 8px 0; }
+        .meta { font-size: 14px; color: #64748b; margin-bottom: 14px; }
+        .details-btn { display: inline-block; text-align: center; text-decoration: none; background: #2563eb; color: #fff; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .details-btn:hover { background: #1d4ed8; }
+        .featured { border: 2px solid #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <h1>Find Your Ideal Property</h1>
+            <a href="/admin" class="admin-link">Admin Panel</a>
+        </div>
+
+        <form method="GET" action="/" class="search-box">
+            <div class="form-group">
+                <label for="type">Property Type</label>
+                <select name="type" id="type">
+                    <option value="">All Types</option>
+                    {% for p_type in property_types %}
+                        <option value="{{ p_type }}" {% if selected_type == p_type %}selected{% endif %}>{{ p_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="offer_type">Listing Type</label>
+                <select name="offer_type" id="offer_type">
+                    <option value="">All (Sale & Rent)</option>
+                    <option value="sale" {% if offer_type == 'sale' %}selected{% endif %}>SALE</option>
+                    <option value="rent" {% if offer_type == 'rent' %}selected{% endif %}>RENT</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="finishing">Finishing Status</label>
+                <select name="finishing" id="finishing">
+                    <option value="">All Finishing</option>
+                    {% for finish in finishing_options %}
+                        <option value="{{ finish }}" {% if selected_finishing == finish %}selected{% endif %}>{{ finish }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_type">Payment Type</label>
+                <select name="payment_type" id="payment_type">
+                    <option value="">All Payment Types</option>
+                    {% for pay in payment_types %}
+                        <option value="{{ pay }}" {% if selected_payment == pay %}selected{% endif %}>{{ pay }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" name="location" id="location" value="{{ location_query }}" placeholder="e.g. Zayed, New Cairo">
+            </div>
+
+            <div class="form-group">
+                <label for="min_price">Min Price</label>
+                <input type="number" name="min_price" id="min_price" value="{{ min_price }}" placeholder="0" min="0" step="any">
+            </div>
+
+            <div class="form-group">
+                <label for="max_price">Max Price</label>
+                <input type="number" name="max_price" id="max_price" value="{{ max_price }}" placeholder="Any" min="0" step="any">
+            </div>
+
+            <div class="form-group">
+                <button type="submit">Search</button>
+            </div>
+
+            <div class="form-group">
+                <a href="/" class="reset-btn">Reset</a>
+            </div>
+        </form>
+        <div style="margin-bottom: 14px; color: #475569; font-size: 14px; font-weight: bold;">
+    Showing {{ properties|length }} propert{{ 'y' if properties|length == 1 else 'ies' }}
+</div>
+        <div class="grid">
+            {% for prop in properties %}
+                {% set main_img = (prop.images | selectattr("is_main") | first) or (prop.images | first) %}
+                <div class="card {% if prop.is_featured %}featured{% endif %}">
+                    {% if main_img %}
+                        {% set img_src = main_img.image_filename if main_img.image_filename.startswith('http') else url_for('static', filename='uploads/' ~ main_img.image_filename) %}
+                    <img src="{{ img_src }}" alt="{{ prop.title }}" class="card-img">
+                    {% else %}
+                        <div class="no-img">No Image Available</div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div>
+                            <div class="badges">
+                                <span class="badge badge-type">{{ prop.property_type }}</span>
+                                <span class="badge badge-finish">{{ prop.finishing }}</span>
+                                {% if prop.payment_type %}
+                                    <span class="badge badge-pay">{{ prop.payment_type }}</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="card-title">
+                                <a href="{{ url_for('property_detail', property_id=prop.id) }}">{{ prop.title }}</a>
+                            </h3>
+                            <div class="price">{{ "{:,.0f}".format(prop.price) }} {{ prop.currency }}</div>
+                        </div>
+
+                        <div>
+                            <div class="meta">📍 {{ prop.location }} • 📐 {{ "{:g}".format(prop.area_sqm) }} sqm</div>
+                            <a href="{{ url_for('property_detail', property_id=prop.id) }}" class="details-btn">View Details & Inquire</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p>No properties match your selected filters.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
