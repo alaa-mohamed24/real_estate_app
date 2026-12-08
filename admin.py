@@ -126,12 +126,19 @@ class PropertyImageAdmin(ProtectedModelView):
             raise ValueError(f"Unsupported image format: {file_data.filename}")
 
         if self._configure_cloudinary():
-            result = cloudinary.uploader.upload(
-                file_data,
-                folder="real_estate_properties",
-                resource_type="image",
-            )
-            return result["secure_url"]
+            try:
+                result = cloudinary.uploader.upload(
+                    file_data,
+                    folder="real_estate_properties",
+                    resource_type="image",
+                )
+                return result["secure_url"]
+            except Exception as e:
+                print("CLOUDINARY UPLOAD FAILED, FALLING BACK TO LOCAL:", e)
+                try:
+                    file_data.stream.seek(0)
+                except Exception:
+                    pass
 
         upload_dir = current_app.config["UPLOAD_FOLDER"]
         os.makedirs(upload_dir, exist_ok=True)
