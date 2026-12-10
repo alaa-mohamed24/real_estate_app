@@ -11,6 +11,8 @@ PROPERTY_TYPES = [
     ("Duplex", "Duplex"),
     ("Roof", "Roof"),
     ("Basement", "Basement"),
+    ("Shop", "Shop"),
+    ("Chalet", "Chalet"),
 ]
 
 FINISHING_OPTIONS = [
@@ -23,6 +25,10 @@ PAYMENT_TYPES = [
     ("Cash", "Cash"),
     ("Installments", "Installments"),
     ("Cash & Installments", "Cash & Installments"),
+]
+DELIVERY_STATUS_OPTIONS = [
+    ("Ready to Move", "Ready to Move"),
+    ("Off-Plan", "Off-Plan"),
 ]
 
 
@@ -43,9 +49,12 @@ class Property(db.Model):
     location = db.Column(db.String(150), nullable=False, index=True)
 
     is_featured = db.Column(db.Boolean, default=False)
+    is_sold = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     offer_type = db.Column(db.String(20), nullable=False, default="sale")  # "sale" أو "rent"
+
+    delivery_status = db.Column(db.String(50), nullable=False, default="Ready to Move", index=True)
 
     # علاقات الجداول
     images = db.relationship(

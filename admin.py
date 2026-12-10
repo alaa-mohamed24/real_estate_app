@@ -2,6 +2,7 @@ import os
 import uuid
 import cloudinary
 import cloudinary.uploader
+from wtforms.validators import Optional
 from functools import wraps
 from flask import Response, current_app, request, url_for
 from flask_admin import Admin, AdminIndexView
@@ -11,13 +12,16 @@ from wtforms import FileField
 from flask import url_for
 from markupsafe import Markup
 from models import (
+
     FINISHING_OPTIONS,
     PAYMENT_TYPES,
     PROPERTY_TYPES,
+    
     Lead,
     Property,
     PropertyImage,
     db,
+    DELIVERY_STATUS_OPTIONS
 )
 
 
@@ -62,10 +66,12 @@ class PropertyAdmin(ProtectedModelView):
         "area_sqm",
         "location",
         "is_featured",
+        "is_sold",
+        "delivery_status"
     ]
 
     column_searchable_list = ["title", "location"]
-    column_filters = ["offer_type", "property_type", "finishing", "payment_type", "is_featured"]
+    column_filters = ["offer_type", "property_type", "finishing", "payment_type", "is_featured", "is_sold", "delivery_status"]
     form_excluded_columns = ["images", "leads", "created_at"]
 
     form_choices = {
@@ -73,9 +79,10 @@ class PropertyAdmin(ProtectedModelView):
         "finishing": FINISHING_OPTIONS,
         "payment_type": PAYMENT_TYPES,
         "offer_type": [
-            ("sale", "Sale (للبيع)"),
-            ("rent", "Rent (للإيجار)"),
-        ]
+            ("sale", "Sale"),
+            ("rent", "Rent "),
+        ],
+        "delivery_status": DELIVERY_STATUS_OPTIONS,
     }
 
     form_overrides = {
@@ -90,6 +97,8 @@ class PropertyAdmin(ProtectedModelView):
             raise ValueError("Please enter a valid numeric price.")
         if model.area_sqm is None:
             raise ValueError("Please enter a valid area in sqm.")
+        if model.is_sold is None:
+            model.is_sold = False
 
 
 class PropertyImageAdmin(ProtectedModelView):
@@ -151,7 +160,9 @@ class PropertyImageAdmin(ProtectedModelView):
 
     def create_form(self, obj=None):
         form = super().create_form(obj)
-        # في وضع الإنشاء نخلي image_filename غير مطلوب إجبارياً لو هنستخدم uploads
+        if hasattr(form, "property"):
+            form.property.allow_blank = True
+            form.property.blank_text = "-- Select Property --"
         return form
 
     def _set_single_main_image(self, property_id, new_main_image_id=None):
@@ -258,6 +269,7 @@ class LeadAdmin(ProtectedModelView):
         "budget_note",
         "status",
         "created_at",
+        
     ]
     column_filters = ["status", "created_at"]
     column_searchable_list = ["client_name", "phone"]

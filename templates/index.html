@@ -3,13 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real Estate Portal</title>
+    <title>Future Land Real Estate</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo1.png') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='logo1.png') }}">
+
+    <!-- Open Graph للمعاينة عند مشاركة اللينك -->
+    <meta property="og:title" content="Future Land Real Estate">
+    <meta property="og:description" content="Find your ideal property for sale or rent.">
+    <meta property="og:image" content="{{ url_for('static', filename='logo.png', _external=True) }}">
+
+    <!-- الخط الكلاسيك -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            color: #1e293b;
+        }
+        h1, .card-title, .price {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+            letter-spacing: 0.4px;
+        }
+        h1 {
+            margin: 0;
+            color: #283310;
+        }
         .container { max-width: 1180px; margin: auto; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-        h1 { margin: 0; color: #1e293b; }
-        .admin-link { text-decoration: none; background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
+        .brand-header { display: flex; align-items: center; gap: 14px; }
+        .company-logo { height: 52px; width: auto; object-fit: contain; border-radius: 6px; }
         .search-box { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; align-items: end; margin-bottom: 30px; }
         .form-group { min-width: 0; }
         label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 13px; color: #334155; }
@@ -18,17 +47,40 @@
             padding: 10px;
             border-radius: 6px;
             border: 1px solid #cbd5e1;
+            font-family: 'Lora', Georgia, serif;
             font-size: 14px;
             box-sizing: border-box;
             background-color: #fff;
         }
-        button { background-color: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
-        button:hover { background-color: #1d4ed8; }
-        a.reset-btn { display: inline-block; text-align: center; text-decoration: none; background-color: #e2e8f0; color: #334155; font-weight: bold; }
-        a.reset-btn:hover { background-color: #cbd5e1; }
-        
+        button.search-btn {
+            background-color: #283310;
+            color: #f8fafc;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        button.search-btn:hover {
+            background-color: #3a4a18;
+        }
+        a.reset-btn {
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+            background-color: #e2e8f0;
+            color: #334155;
+            font-weight: bold;
+        }
+        a.reset-btn:hover {
+            background-color: #cbd5e1;
+        }
+
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
-        .card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
+        .card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; position: relative; }
+        .card.sold { opacity: 0.92; border: 1.5px solid #fecaca; }
         .card-img { width: 100%; height: 205px; object-fit: cover; background-color: #e2e8f0; }
         .no-img { width: 100%; height: 205px; display: flex; align-items: center; justify-content: center; background: #e2e8f0; color: #64748b; font-size: 14px; }
         .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
@@ -37,21 +89,25 @@
         .badge-type { background: #dbeafe; color: #1e40af; }
         .badge-finish { background: #dcfce7; color: #166534; }
         .badge-pay { background: #fef3c7; color: #92400e; }
+        .badge-delivery { background: #f3e8ff; color: #6b21a8; }
+        .badge-sold { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .card-title { margin: 6px 0 8px; font-size: 18px; }
         .card-title a { text-decoration: none; color: #0f172a; }
-        .card-title a:hover { color: #2563eb; }
+        .card-title a:hover { color: #283310; }
         .price { font-size: 18px; font-weight: bold; color: #0f172a; margin: 8px 0; }
         .meta { font-size: 14px; color: #64748b; margin-bottom: 14px; }
-        .details-btn { display: inline-block; text-align: center; text-decoration: none; background: #2563eb; color: #fff; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
-        .details-btn:hover { background: #1d4ed8; }
-        .featured { border: 2px solid #2563eb; }
+        .details-btn { display: inline-block; text-align: center; text-decoration: none; background: #283310; color: #f8fafc; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .details-btn:hover { background: #3a4a18; }
+        .featured { border: 2px solid #283310; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="top-bar">
-            <h1>Find Your Ideal Property</h1>
-            <a href="/admin" class="admin-link">Admin Panel</a>
+            <div class="brand-header">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Company Logo" class="company-logo">
+                <h1>Find Your Ideal Property</h1>
+            </div>
         </div>
 
         <form method="GET" action="/" class="search-box">
@@ -85,6 +141,16 @@
             </div>
 
             <div class="form-group">
+                <label for="delivery_status">Delivery Status</label>
+                <select name="delivery_status" id="delivery_status">
+                    <option value="">All Statuses</option>
+                    {% for status in delivery_options %}
+                        <option value="{{ status }}" {% if selected_delivery == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
                 <label for="payment_type">Payment Type</label>
                 <select name="payment_type" id="payment_type">
                     <option value="">All Payment Types</option>
@@ -96,7 +162,12 @@
 
             <div class="form-group">
                 <label for="location">Location</label>
-                <input type="text" name="location" id="location" value="{{ location_query }}" placeholder="e.g. Zayed, New Cairo">
+                <select name="location" id="location">
+                    <option value="">All Locations</option>
+                    {% for loc in locations_list %}
+                        <option value="{{ loc }}" {% if location_query == loc %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group">
@@ -110,23 +181,40 @@
             </div>
 
             <div class="form-group">
-                <button type="submit">Search</button>
+                <label for="sort_by">Sort By</label>
+                <select name="sort_by" id="sort_by">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Lowest Price</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Highest Price</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="search-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Search</span>
+                </button>
             </div>
 
             <div class="form-group">
                 <a href="/" class="reset-btn">Reset</a>
             </div>
         </form>
+
         <div style="margin-bottom: 14px; color: #475569; font-size: 14px; font-weight: bold;">
-    Showing {{ properties|length }} propert{{ 'y' if properties|length == 1 else 'ies' }}
-</div>
+            Showing {{ properties|length }} propert{{ 'y' if properties|length == 1 else 'ies' }}
+        </div>
+
         <div class="grid">
             {% for prop in properties %}
                 {% set main_img = (prop.images | selectattr("is_main") | first) or (prop.images | first) %}
-                <div class="card {% if prop.is_featured %}featured{% endif %}">
+                <div class="card {% if prop.is_featured %}featured{% endif %} {% if prop.is_sold %}sold{% endif %}">
                     {% if main_img %}
                         {% set img_src = main_img.image_filename if main_img.image_filename.startswith('http') else url_for('static', filename='uploads/' ~ main_img.image_filename) %}
-                    <img src="{{ img_src }}" alt="{{ prop.title }}" class="card-img">
+                        <img src="{{ img_src }}" alt="{{ prop.title }}" class="card-img">
                     {% else %}
                         <div class="no-img">No Image Available</div>
                     {% endif %}
@@ -134,8 +222,14 @@
                     <div class="card-body">
                         <div>
                             <div class="badges">
+                                {% if prop.is_sold %}
+                                    <span class="badge badge-sold">Sold / مباع</span>
+                                {% endif %}
                                 <span class="badge badge-type">{{ prop.property_type }}</span>
                                 <span class="badge badge-finish">{{ prop.finishing }}</span>
+                                {% if prop.delivery_status %}
+                                    <span class="badge badge-delivery">{{ prop.delivery_status }}</span>
+                                {% endif %}
                                 {% if prop.payment_type %}
                                     <span class="badge badge-pay">{{ prop.payment_type }}</span>
                                 {% endif %}

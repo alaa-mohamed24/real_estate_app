@@ -8,3 +8,5 @@ instance/
 *.sqlite
 *.sqlite3
 static/uploads/git init
+static/uploads/*
+!static/uploads/.gitkeep
