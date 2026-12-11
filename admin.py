@@ -10,6 +10,9 @@ from flask_admin.contrib.sqla import ModelView
 from wtforms.fields import FloatField, MultipleFileField
 from wtforms import FileField
 from flask import url_for
+from datetime import datetime, timedelta, timezone
+from flask import flash
+from flask_admin.actions import action
 from markupsafe import Markup
 from models import (
 
@@ -80,7 +83,7 @@ class PropertyAdmin(ProtectedModelView):
         "payment_type": PAYMENT_TYPES,
         "offer_type": [
             ("sale", "Sale"),
-            ("rent", "Rent "),
+            ("rent", "Rent"),
         ],
         "delivery_status": DELIVERY_STATUS_OPTIONS,
     }
@@ -100,6 +103,26 @@ class PropertyAdmin(ProtectedModelView):
         if model.is_sold is None:
             model.is_sold = False
 
+    @action(
+        "bring_to_top",
+        "Bring to Top",
+        "Move selected properties to the top of their section?",
+    )
+    def action_bring_to_top(self, ids):
+        try:
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+            ordered_ids = sorted(int(i) for i in ids)
+            for idx, prop_id in enumerate(ordered_ids):
+                prop = self.session.query(Property).get(prop_id)
+                if prop:
+                    prop.created_at = now + timedelta(seconds=idx)
+            self.session.commit()
+            flash("Selected properties moved to top.", "success")
+        except Exception as ex:
+            self.session.rollback()
+            flash(f"Failed to move properties: {ex}", "error")
+
+            
 
 class PropertyImageAdmin(ProtectedModelView):
     column_list = ["id", "property", "image_filename", "is_main", "uploaded_at"]
