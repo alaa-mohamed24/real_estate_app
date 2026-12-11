@@ -10,9 +10,18 @@ PROPERTY_TYPES = [
     ("Mall", "Mall"),
     ("Duplex", "Duplex"),
     ("Roof", "Roof"),
+    ("Penthouse", "Penthouse"),
     ("Basement", "Basement"),
+    ("Building", "Building"),
     ("Shop", "Shop"),
     ("Chalet", "Chalet"),
+    ("University", "University"),
+    ("School", "School"),
+    ("Hospital", "Hospital"),
+    ("Clinic", "Clinic"),
+    ("Pharmacy", "Pharmacy"),
+    
+    
 ]
 
 FINISHING_OPTIONS = [
