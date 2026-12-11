@@ -6,8 +6,6 @@ db = SQLAlchemy()
 PROPERTY_TYPES = [
     ("Apartment", "Apartment"),
     ("Villa", "Villa"),
-    ("Land", "Land"),
-    ("Mall", "Mall"),
     ("Duplex", "Duplex"),
     ("Roof", "Roof"),
     ("Penthouse", "Penthouse"),
@@ -15,6 +13,8 @@ PROPERTY_TYPES = [
     ("Building", "Building"),
     ("Shop", "Shop"),
     ("Chalet", "Chalet"),
+    ("Land", "Land"),
+    ("Mall", "Mall"),
     ("University", "University"),
     ("School", "School"),
     ("Hospital", "Hospital"),
